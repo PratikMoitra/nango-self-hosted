@@ -72,6 +72,47 @@ See [docs/nango-sop.md](docs/nango-sop.md) for the complete Standard Operating P
 - **Cloudflare Access should NOT be used** on Nango — it interferes with OAuth callbacks and session cookies
 - **`NANGO_SERVER_URL` must be the public HTTPS URL**, never `http://localhost:3003`
 
+## Private Integrations Repository (Owner Only)
+
+> **Access Restricted:** Custom integrations, MCP tools, connection mappings, server patches, and agent configurations are stored in a separate **private** GitHub repository accessible only to the repository owner (`PratikMoitra`).
+
+- **Private Repository:** [`PratikMoitra/nango-integrations`](https://github.com/PratikMoitra/nango-integrations) *(private — owner access only)*
+- **What it contains:**
+  - Custom Nango TypeScript tools (`google-mail`, `google-calendar`, `google-drive`, `google-sheet`, `google-docs`, `google-tasks`, `slack`, `finance-ledger`)
+  - Nango server MCP patch (`connectionToolsServer-patch.js`)
+  - Environment-specific connection mappings and configuration (`nango-configuration.md`)
+  - Batch connection helper scripts (`scripts/nango-connect-all.sh`)
+  - Agent skills and OpenMausBot (OMB) deployment configs (`skills/nango-agent-integration/`)
+
+### Fresh Installation: Installing the Private Integrations Repo
+
+When setting up or rebuilding Nango from scratch using this public repository, you **must install the private integrations repository separately** after the Nango server stack is running:
+
+1. **Clone the private repository** (requires authenticated GitHub access as `PratikMoitra`):
+   ```bash
+   git clone https://github.com/PratikMoitra/nango-integrations.git
+   cd nango-integrations
+   ```
+
+2. **Install dependencies and configure environment variables:**
+   ```bash
+   npm install
+   cp .env.example .env
+   # Populate .env with NANGO_SECRET_KEY_DEV, NANGO_SECRET_KEY_PROD, and NANGO_HOSTPORT
+   ```
+
+3. **Compile and deploy the custom tools to your fresh Nango instance:**
+   ```bash
+   npx nango compile
+   npx nango deploy dev
+   # Deploy to production when ready:
+   npx nango deploy prod
+   ```
+
+4. **Re-apply server patches & OMB configs (if rebuilding the host stack):**
+   - Apply the S3/MinIO storage patch (`forcePathStyle`) and `connectionToolsServer-patch.js` on the Nango server container if not already persisted in Coolify.
+   - Re-run `skills/nango-agent-integration/omb-configs/deploy-to-omb.sh` to restore bot configs if OpenMausBot was redeployed.
+
 ## Related
 
 - [Nango Docs](https://docs.nango.dev)
